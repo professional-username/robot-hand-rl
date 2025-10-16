@@ -1,0 +1,9 @@
+# MuJoCo env settings
+mujoco:
+  model_path: "assets/mujoco/orca_hand.xml"  # replace with actual path or repo that provides the model
+  render: false
+  timestep: 0.002
+  frame_skip: 4
+
+env:
+  obs_keys: ["qpos", "qvel"]
