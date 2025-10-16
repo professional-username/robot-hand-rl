@@ -22,6 +22,10 @@
     pkgs.ffmpeg
   ];
 
+  env = {
+    PYTHONPATH = "./src";
+  };
+
   # https://devenv.sh/languages/
   # languages.rust.enable = true;
 
