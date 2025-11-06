@@ -7,6 +7,7 @@
   languages.python.enable = true;
   languages.python.version = "3.11";
   # provide uv and opt-in to automatic uv sync on env init
+  languages.python.venv.enable = true;
   languages.python.uv.package = pkgs.uv;
   languages.python.uv.enable = true;
   languages.python.uv.sync.enable = true;

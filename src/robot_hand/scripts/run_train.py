@@ -12,8 +12,11 @@ from robot_hand.utils.seed import set_seed
 import wandb
 
 
-@hydra.main(version_base=None, config_path="../../configs", config_name="config")
+@hydra.main(version_base=None, config_path="../../../configs", config_name="config")
 def main(cfg):
+    print("\n\n---")
+    print(cfg)
+    print("---\n\n")
     # set seed
     set_seed(cfg.seed)
 
