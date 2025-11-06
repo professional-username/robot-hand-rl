@@ -2,3 +2,6 @@ seed: 123
 
 defaults:
   - env: orca_mujoco
+  - wandb: default
+
+device: cuda

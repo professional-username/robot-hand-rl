@@ -17,15 +17,17 @@ def main(cfg):
     print("\n\n---")
     print(cfg)
     print("---\n\n")
+
     # set seed
     set_seed(cfg.seed)
 
     # instantiate mujoco cfg
+    env_cfg = cfg.env
     muj_cfg = MujocoConfig(
-        model_path=cfg.mujoco.model_path,
-        render=cfg.mujoco.render,
-        timestep=cfg.mujoco.timestep,
-        frame_skip=cfg.mujoco.frame_skip,
+        model_path=env_cfg.mujoco.model_path,
+        render=env_cfg.mujoco.render,
+        timestep=env_cfg.mujoco.timestep,
+        frame_skip=env_cfg.mujoco.frame_skip,
     )
 
     env = MujocoWrapper(muj_cfg)
@@ -33,21 +35,22 @@ def main(cfg):
     # minimal dims - replace with real sizes
     obs = env.reset()
     obs_dim = obs["qpos"].shape[0] + obs["qvel"].shape[0]
-    action_dim = env.sim.data.ctrl.shape[0]
+    action_dim = env.data.ctrl.shape[0]
 
     model = SimplePolicy(obs_dim, action_dim)
 
     # init wandb
-    wandb.init(
-        project=cfg.wandb.project,
-        group=cfg.wandb.group,
-        config=OmegaConf.to_container(cfg, resolve=True),
-    )
+    # wandb_cfg = cfg.wandb.config
+    # wandb.init(
+    #     project=wandb_cfg.project,
+    #     group=wandb_cfg.group,
+    #     config=OmegaConf.to_container(cfg, resolve=True),
+    # )
 
     trainer = Trainer(cfg, env, model)
 
     # quick sanity run
-    sample_action = env.sim.data.ctrl.copy()
+    sample_action = env.data.ctrl.copy()
     env.step(sample_action)
 
     trainer.save_checkpoint(path=os.path.join("logs", "init_checkpoint.pt"))

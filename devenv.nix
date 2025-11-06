@@ -12,15 +12,23 @@
   languages.python.uv.enable = true;
   languages.python.uv.sync.enable = true;
 
-  packages = [
-    pkgs.git
-    pkgs.gcc
-    pkgs.cmake
-    # pkgs.pkgconf
-    pkgs.openssl
-    pkgs.mujoco             # MuJoCo system package from nixpkgs
-    pkgs.cudaPackages.cudatoolkit  # optional, only if you need CUDA toolchain for builds
-    pkgs.ffmpeg
+  # GLFW
+  # env.LD_LIBRARY_PATH = "${pkgs.glfw}/lib:${pkgs.libxkbcommon}/lib:${pkgs.wayland}/lib:$LD_LIBRARY_PATH";
+
+
+  packages = with pkgs; [
+    git
+    gcc
+    cmake
+    # pkgconf
+    openssl
+    mujoco             # MuJoCo system package from nixpkgs
+    cudaPackages.cudatoolkit  # optional, only if you need CUDA toolchain for builds
+    ffmpeg
+
+    glfw-wayland
+    libxkbcommon
+
   ];
 
   env = {

@@ -12,3 +12,7 @@ assets
 outputs
 
 __pycache__
+
+MUJOCO_LOG.TXT
+logs
+wandb

@@ -12,6 +12,7 @@ dependencies = [
     # Torch and torchvision
     "torch>=2.7.0",
     "torchvision>=0.22.0",
+    "glfw>=2.10.0",
 ]
 
 [[tool.uv.index]]

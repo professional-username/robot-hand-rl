@@ -1,6 +1,6 @@
 # MuJoCo env settings
 mujoco:
-  model_path: "assets/mujoco/orca_hand.xml" # replace with actual path or repo that provides the model
+  model_path: "mujoco/scene_left.xml"
   render: true
   timestep: 0.002
   frame_skip: 4
