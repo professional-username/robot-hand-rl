@@ -13,10 +13,7 @@ dependencies = [
     "torch>=2.7.0",
     "torchvision>=0.22.0",
     "glfw>=2.10.0",
-]
-
-[project.optional-dependencies]
-test = [
+    # Testing deps
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
 ]
