@@ -61,6 +61,7 @@ class MujocoWrapper:
         # Check if the required bodies exist
         try:
             palm_pos = self.data.body("left_palm").xpos
+            # Try to get cube position, but it might not exist
             cube_pos = self.data.body("cube").xpos
             
             distance = np.linalg.norm(palm_pos - cube_pos)
@@ -73,8 +74,14 @@ class MujocoWrapper:
                 reward += 1.0
                 
             return reward
-        except:
+        except KeyError:
             # Return a default reward if bodies don't exist
+            # For testing, we can use a simple reward based on palm position
+            # Let's use distance from origin
+            palm_pos = self.data.body("left_palm").xpos
+            return -np.linalg.norm(palm_pos)
+        except:
+            # Fallback
             return 0.0
 
     def close(self):
