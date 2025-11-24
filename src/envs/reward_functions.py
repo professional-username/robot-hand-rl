@@ -20,6 +20,11 @@ def distance_reward(env_data, target_body="cube", palm_body="left_palm"):
         return 0.0
 
 
+def distance_reward_from_info(info, target_body="cube", palm_body="left_palm"):
+    """Alternative implementation that uses info dict from step()."""
+    return distance_reward(info['data'], target_body, palm_body)
+
+
 def palm_position_reward(env_data, palm_body="left_palm"):
     """Simple reward based on palm position distance from origin."""
     try:

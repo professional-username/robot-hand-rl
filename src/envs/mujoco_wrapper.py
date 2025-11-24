@@ -49,7 +49,13 @@ class MujocoWrapper:
             for _ in range(self.cfg.frame_skip):
                 mujoco.mj_step(self.model, self.data)
 
-        return self._get_obs(), self._get_reward(), False, False, {}
+        # Always return terminated=False, truncated=False for now
+        # Info can contain useful data for reward functions
+        info = {
+            'data': self.data,
+            'model': self.model
+        }
+        return self._get_obs(), False, False, info
 
     def _get_obs(self):
         # Use sensor data if available, otherwise fallback to qpos/qvel
@@ -57,32 +63,6 @@ class MujocoWrapper:
             return self.data.sensordata.copy()
         return {"qpos": self.data.qpos.copy(), "qvel": self.data.qvel.copy()}
 
-    def _get_reward(self):
-        # Check if the required bodies exist
-        try:
-            palm_pos = self.data.body("left_palm").xpos
-            # Try to get cube position, but it might not exist
-            cube_pos = self.data.body("cube").xpos
-            
-            distance = np.linalg.norm(palm_pos - cube_pos)
-            
-            # Simple dense reward: negative distance
-            reward = -distance
-            
-            # Bonus for lifting (if cube is > 5cm off the table)
-            if cube_pos[2] > 0.05:
-                reward += 1.0
-                
-            return reward
-        except KeyError:
-            # Return a default reward if bodies don't exist
-            # For testing, we can use a simple reward based on palm position
-            # Let's use distance from origin
-            palm_pos = self.data.body("left_palm").xpos
-            return -np.linalg.norm(palm_pos)
-        except:
-            # Fallback
-            return 0.0
 
     def close(self):
         if self.viewer is not None:
