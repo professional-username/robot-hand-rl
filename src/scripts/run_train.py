@@ -2,10 +2,10 @@ import os
 import logging
 import hydra
 
-from src.envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
-from src.models.policy import SimplePolicy
-from src.trainers.trainer import Trainer
-from src.utils.seed import set_seed
+from envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
+from models.policy import SimplePolicy
+from trainers.trainer import Trainer
+from utils.seed import set_seed
 
 import wandb
 
@@ -29,7 +29,7 @@ def create_mujoco_config(env_config):
     original_cwd = hydra.utils.get_original_cwd()
     # Construct the absolute path
     absolute_model_path = os.path.join(original_cwd, model_path)
-    
+
     return MujocoConfig(
         model_path=absolute_model_path,
         render=env_config.mujoco.render,
@@ -93,7 +93,7 @@ def run_training(cfg, env):
     logger.info(f"Checkpoint saved to: {checkpoint_path}")
 
 
-@hydra.main(version_base=None, config_path="../../../configs", config_name="config")
+@hydra.main(version_base=None, config_path="../../configs", config_name="config")
 def main(cfg):
     """Main training loop."""
     setup_logging()
