@@ -5,3 +5,6 @@ defaults:
   - wandb: default
 
 device: cuda
+
+training:
+  num_episodes: 500
