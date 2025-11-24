@@ -4,8 +4,14 @@ A reinforcement learning project for training policies to control a robot hand i
 
 ## Setup
 
-Install dependencies:
+This project uses `devenv` for development environment management.
 
+First, enter the development environment:
+```bash
+devenv shell
+```
+
+Then install Python dependencies:
 ```bash
 uv sync
 ```
@@ -13,7 +19,6 @@ uv sync
 ## Training
 
 Run the training script:
-
 ```bash
 python src/scripts/run_train.py
 ```
@@ -24,3 +29,4 @@ python src/scripts/run_train.py
 - `configs/`: Configuration files
 - `mujoco/`: MuJoCo model files
 - `tests/`: Test files
+- `devenv.nix`, `devenv.yaml`: Development environment configuration
