@@ -6,10 +6,10 @@ import hydra
 from hydra.core.config_store import ConfigStore
 from dataclasses import dataclass
 
-from robot_hand.envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
-from robot_hand.models.policy import SimplePolicy
-from robot_hand.trainers.trainer import Trainer
-from robot_hand.utils.seed import set_seed
+from envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
+from models.policy import SimplePolicy
+from trainers.trainer import Trainer
+from utils.seed import set_seed
 
 import wandb
 import numpy as np
@@ -22,7 +22,7 @@ def setup_logging():
     """Configure logging for the training script."""
     logging.basicConfig(
         level=logging.INFO,
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     )
 
 
@@ -71,7 +71,7 @@ def run_training(cfg, env):
     # Get environment dimensions and create model
     obs_dim, action_dim = get_environment_dimensions(env)
     logger.info(f"Observation dimension: {obs_dim}, Action dimension: {action_dim}")
-    
+
     model = SimplePolicy(obs_dim, action_dim)
 
     # Setup experiment tracking
@@ -79,7 +79,7 @@ def run_training(cfg, env):
 
     # Create trainer and run training
     trainer = Trainer(cfg, env, model)
-    
+
     logger.info("Starting training...")
     trainer.train(num_episodes=cfg.training.get("num_episodes", 500))
 
@@ -93,7 +93,7 @@ def run_training(cfg, env):
 def main(cfg):
     """Main training loop."""
     setup_logging()
-    
+
     logger.info("Starting training with configuration:")
     logger.info(cfg)
 
@@ -103,7 +103,7 @@ def main(cfg):
     # Setup environment
     mujoco_config = create_mujoco_config(cfg.env)
     env = MujocoWrapper(mujoco_config)
-    
+
     try:
         run_training(cfg, env)
     finally:
