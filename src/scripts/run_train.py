@@ -1,18 +1,13 @@
 import os
 import logging
-from typing import Tuple
-from omegaconf import DictConfig
 import hydra
-from hydra.core.config_store import ConfigStore
-from dataclasses import dataclass
 
-from envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
-from models.policy import SimplePolicy
-from trainers.trainer import Trainer
-from utils.seed import set_seed
+from src.envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
+from src.models.policy import SimplePolicy
+from src.trainers.trainer import Trainer
+from src.utils.seed import set_seed
 
 import wandb
-import numpy as np
 
 # Set up logging
 logger = logging.getLogger(__name__)
