@@ -58,20 +58,24 @@ class MujocoWrapper:
         return {"qpos": self.data.qpos.copy(), "qvel": self.data.qvel.copy()}
 
     def _get_reward(self):
-        # Reward: Minimize distance between palm and cube
-        palm_pos = self.data.body("left_palm").xpos
-        cube_pos = self.data.body("cube").xpos
-        
-        distance = np.linalg.norm(palm_pos - cube_pos)
-        
-        # Simple dense reward: negative distance
-        reward = -distance
-        
-        # Bonus for lifting (if cube is > 5cm off the table)
-        if cube_pos[2] > 0.05:
-            reward += 1.0
+        # Check if the required bodies exist
+        try:
+            palm_pos = self.data.body("left_palm").xpos
+            cube_pos = self.data.body("cube").xpos
             
-        return reward
+            distance = np.linalg.norm(palm_pos - cube_pos)
+            
+            # Simple dense reward: negative distance
+            reward = -distance
+            
+            # Bonus for lifting (if cube is > 5cm off the table)
+            if cube_pos[2] > 0.05:
+                reward += 1.0
+                
+            return reward
+        except:
+            # Return a default reward if bodies don't exist
+            return 0.0
 
     def close(self):
         if self.viewer is not None:
