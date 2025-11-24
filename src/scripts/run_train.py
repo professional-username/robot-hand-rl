@@ -28,8 +28,15 @@ def setup_logging():
 
 def create_mujoco_config(env_config):
     """Create MujocoConfig from Hydra configuration."""
+    # Handle path issues due to Hydra changing working directory
+    model_path = env_config.mujoco.model_path
+    # Get the original working directory to find the model file
+    original_cwd = hydra.utils.get_original_cwd()
+    # Construct the absolute path
+    absolute_model_path = os.path.join(original_cwd, model_path)
+    
     return MujocoConfig(
-        model_path=env_config.mujoco.model_path,
+        model_path=absolute_model_path,
         render=env_config.mujoco.render,
         timestep=env_config.mujoco.timestep,
         frame_skip=env_config.mujoco.frame_skip,
@@ -61,7 +68,9 @@ def setup_wandb(cfg):
 
 def create_checkpoint_directory():
     """Ensure logs directory exists and return checkpoint path."""
-    logs_dir = "logs"
+    # Use the original working directory to save checkpoints
+    original_cwd = hydra.utils.get_original_cwd()
+    logs_dir = os.path.join(original_cwd, "logs")
     os.makedirs(logs_dir, exist_ok=True)
     return os.path.join(logs_dir, "init_checkpoint.pt")
 
