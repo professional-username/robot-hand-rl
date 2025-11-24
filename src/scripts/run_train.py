@@ -81,8 +81,11 @@ def run_training(cfg, env):
     # Setup experiment tracking
     setup_wandb(cfg)
 
-    # Create trainer and run training
-    trainer = Trainer(cfg, env, model)
+    # Import and setup reward function
+    from envs.reward_functions import distance_reward
+    
+    # Create trainer with reward function
+    trainer = Trainer(cfg, env, model, reward_fn=distance_reward)
 
     logger.info("Starting training...")
     trainer.train(num_episodes=cfg.training.get("num_episodes", 500))

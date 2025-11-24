@@ -7,10 +7,11 @@ import numpy as np
 from torch import optim
 
 class Trainer:
-    def __init__(self, cfg, env, model):
+    def __init__(self, cfg, env, model, reward_fn=None):
         self.cfg = cfg
         self.env = env
         self.model = model
+        self.reward_fn = reward_fn
         self.device = torch.device(cfg.device)
         self.model.to(self.device)
         self.optimizer = optim.Adam(self.model.parameters(), lr=1e-3)
@@ -31,12 +32,10 @@ class Trainer:
         truncated = False
         while not (done or truncated):
 
-            # time.sleep(0.1)
             # Convert obs to tensor
             obs_tensor = torch.FloatTensor(obs).to(self.device)
             
-            # Get action from policy (simple random sampling for now if policy outputs raw logits)
-            # Assuming policy outputs mean of action distribution
+            # Get action from policy
             logits = self.model(obs_tensor)
             
             # Create distribution (Simple Normal with fixed std for demo)
@@ -46,10 +45,19 @@ class Trainer:
             
             log_probs.append(log_prob)
             
-            # Step env
+            # Step env - note: environment returns (obs, done, truncated, info)
             action_np = action.detach().cpu().numpy()
-            obs, reward, done, truncated, info = self.env.step(action_np)
+            next_obs, done, truncated, info = self.env.step(action_np)
+            
+            # Calculate reward using the reward function
+            if self.reward_fn is not None:
+                reward = self.reward_fn(info['data'])
+            else:
+                # Fallback reward if no function provided
+                reward = 0.0
+            
             rewards.append(reward)
+            obs = next_obs
             
             if len(rewards) > 100: # Safety break for early testing
                 truncated = True
