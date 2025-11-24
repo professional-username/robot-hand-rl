@@ -33,6 +33,7 @@
 
   env = {
     PYTHONPATH = "./src";
+    MUJOCO_LOG_PATH = "./logs/MUJOCO_LOG.txt";
   };
 
   # https://devenv.sh/languages/
