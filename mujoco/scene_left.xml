@@ -5,6 +5,12 @@
 
   <include file="assets/mjcf/options.xml"/>
   
-  <include file="models/mjcf/orcahand_left.mjcf"/>
+  <include file="models/mjcf/orcahand_left_sensors.mjcf"/>
+  
+  <!-- Object to manipulate -->
+  <!-- <body name="cube" pos="0.0 0.0 1.2">
+      <freejoint/>
+      <geom type="box" size="0.03 0.03 0.03" rgba="1 0 0 1" mass="0.1"/>
+  </body> -->
   
 </mujoco>

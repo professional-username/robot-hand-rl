@@ -8,7 +8,7 @@ devenv.local.nix
 # pre-commit
 .pre-commit-config.yaml
 
-assets
+*.stl
 outputs
 
 __pycache__
@@ -16,3 +16,4 @@ __pycache__
 MUJOCO_LOG.TXT
 logs
 wandb
+.aider*

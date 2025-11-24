@@ -10,6 +10,8 @@ from robot_hand.trainers.trainer import Trainer
 from robot_hand.utils.seed import set_seed
 
 import wandb
+import numpy as np
+import time
 
 
 @hydra.main(version_base=None, config_path="../../../configs", config_name="config")
@@ -34,7 +36,11 @@ def main(cfg):
 
     # minimal dims - replace with real sizes
     obs = env.reset()
-    obs_dim = obs["qpos"].shape[0] + obs["qvel"].shape[0]
+    if isinstance(obs, dict):
+        obs_dim = obs["qpos"].shape[0] + obs["qvel"].shape[0]
+    else:
+        obs_dim = obs.shape[0]
+        
     action_dim = env.data.ctrl.shape[0]
 
     model = SimplePolicy(obs_dim, action_dim)
@@ -48,15 +54,14 @@ def main(cfg):
     # )
 
     trainer = Trainer(cfg, env, model)
-
-    # quick sanity run
-    sample_action = env.data.ctrl.copy()
-    env.step(sample_action)
+    
+    print("Starting training...")
+    trainer.train(num_episodes=500)
 
     trainer.save_checkpoint(path=os.path.join("logs", "init_checkpoint.pt"))
 
     env.close()
-    wandb.finish()
+    # wandb.finish()
 
 
 if __name__ == "__main__":
