@@ -1,7 +1,7 @@
 import os
 import torch
 import time
-
+import wandb
 
 import numpy as np
 from torch import optim
@@ -20,6 +20,14 @@ class Trainer:
     def train(self, num_episodes=100):
         for i in range(num_episodes):
             loss, total_reward = self.train_step()
+            
+            # Log metrics to wandb
+            wandb.log({
+                'episode': i,
+                'loss': loss,
+                'total_reward': total_reward
+            })
+            
             if i % 10 == 0:
                 print(f"Episode {i}: Loss={loss:.4f}, Reward={total_reward:.4f}")
 

@@ -1,6 +1,7 @@
 import os
 import logging
 import hydra
+from omegaconf import OmegaConf
 
 from envs.mujoco_wrapper import MujocoWrapper, MujocoConfig
 from models.policy import SimplePolicy
@@ -51,14 +52,14 @@ def get_environment_dimensions(env):
 
 def setup_wandb(cfg):
     """Initialize Weights & Biases logging if configured."""
-    # Currently commented out in original implementation
-    # wandb_cfg = cfg.wandb.config
-    # wandb.init(
-    #     project=wandb_cfg.project,
-    #     group=wandb_cfg.group,
-    #     config=OmegaConf.to_container(cfg, resolve=True),
-    # )
-    pass
+    wandb_cfg = cfg.wandb.config
+    wandb.init(
+        project=wandb_cfg.project,
+        entity=wandb_cfg.entity,
+        group=wandb_cfg.group,
+        tags=wandb_cfg.tags,
+        config=OmegaConf.to_container(cfg, resolve=True),
+    )
 
 
 def create_checkpoint_directory():
@@ -94,6 +95,9 @@ def run_training(cfg, env):
     checkpoint_path = create_checkpoint_directory()
     trainer.save_checkpoint(path=checkpoint_path)
     logger.info(f"Checkpoint saved to: {checkpoint_path}")
+    
+    # Log the checkpoint to wandb
+    wandb.save(checkpoint_path)
 
 
 @hydra.main(version_base=None, config_path="../../configs", config_name="config")
@@ -116,7 +120,7 @@ def main(cfg):
     finally:
         # Ensure environment is always closed
         env.close()
-        # wandb.finish()  # Uncomment when wandb is enabled
+        wandb.finish()
 
 
 if __name__ == "__main__":
