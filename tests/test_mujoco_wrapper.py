@@ -30,9 +30,8 @@ class TestMujocoWrapper:
         env.reset()
         # Create a zero action
         action = np.zeros(env.model.nu)
-        obs, reward, terminated, truncated, info = env.step(action)
+        obs, terminated, truncated, info = env.step(action)
         assert obs is not None
-        assert isinstance(reward, (int, float))
         assert terminated is False
         assert truncated is False
         assert isinstance(info, dict)
@@ -47,9 +46,8 @@ class TestMujocoWrapper:
         env = MujocoWrapper(config)
         env.reset()
         action = np.zeros(env.model.nu)
-        obs, reward, terminated, truncated, info = env.step(action)
+        obs, terminated, truncated, info = env.step(action)
         assert obs is not None
-        assert isinstance(reward, (int, float))
         env.close()
 
     def test_get_obs_with_sensors(self):
@@ -67,14 +65,6 @@ class TestMujocoWrapper:
             assert isinstance(obs, dict)
         env.close()
 
-    def test_reward_calculation(self):
-        config = MujocoConfig(model_path="mujoco/scene_left.xml")
-        env = MujocoWrapper(config)
-        env.reset()
-        reward = env._get_reward()
-        # Reward should be a number
-        assert isinstance(reward, (int, float))
-        env.close()
 
     def test_close_method(self):
         # Skip if running in a headless environment
