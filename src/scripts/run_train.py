@@ -18,7 +18,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
-def setup_logging() -> None:
+def setup_logging():
     """Configure logging for the training script."""
     logging.basicConfig(
         level=logging.INFO,
@@ -26,7 +26,7 @@ def setup_logging() -> None:
     )
 
 
-def create_mujoco_config(env_config: DictConfig) -> MujocoConfig:
+def create_mujoco_config(env_config):
     """Create MujocoConfig from Hydra configuration."""
     return MujocoConfig(
         model_path=env_config.mujoco.model_path,
@@ -36,7 +36,7 @@ def create_mujoco_config(env_config: DictConfig) -> MujocoConfig:
     )
 
 
-def get_environment_dimensions(env: MujocoWrapper) -> Tuple[int, int]:
+def get_environment_dimensions(env):
     """Extract observation and action dimensions from environment."""
     obs = env.reset()
     if isinstance(obs, dict):
@@ -47,7 +47,7 @@ def get_environment_dimensions(env: MujocoWrapper) -> Tuple[int, int]:
     return obs_dim, action_dim
 
 
-def setup_wandb(cfg: DictConfig) -> None:
+def setup_wandb(cfg):
     """Initialize Weights & Biases logging if configured."""
     # Currently commented out in original implementation
     # wandb_cfg = cfg.wandb.config
@@ -59,15 +59,38 @@ def setup_wandb(cfg: DictConfig) -> None:
     pass
 
 
-def create_checkpoint_directory() -> str:
+def create_checkpoint_directory():
     """Ensure logs directory exists and return checkpoint path."""
     logs_dir = "logs"
     os.makedirs(logs_dir, exist_ok=True)
     return os.path.join(logs_dir, "init_checkpoint.pt")
 
 
+def run_training(cfg, env):
+    """Run the main training process."""
+    # Get environment dimensions and create model
+    obs_dim, action_dim = get_environment_dimensions(env)
+    logger.info(f"Observation dimension: {obs_dim}, Action dimension: {action_dim}")
+    
+    model = SimplePolicy(obs_dim, action_dim)
+
+    # Setup experiment tracking
+    setup_wandb(cfg)
+
+    # Create trainer and run training
+    trainer = Trainer(cfg, env, model)
+    
+    logger.info("Starting training...")
+    trainer.train(num_episodes=cfg.training.get("num_episodes", 500))
+
+    # Save checkpoint
+    checkpoint_path = create_checkpoint_directory()
+    trainer.save_checkpoint(path=checkpoint_path)
+    logger.info(f"Checkpoint saved to: {checkpoint_path}")
+
+
 @hydra.main(version_base=None, config_path="../../../configs", config_name="config")
-def main(cfg: DictConfig) -> None:
+def main(cfg):
     """Main training loop."""
     setup_logging()
     
@@ -82,26 +105,7 @@ def main(cfg: DictConfig) -> None:
     env = MujocoWrapper(mujoco_config)
     
     try:
-        # Get environment dimensions and create model
-        obs_dim, action_dim = get_environment_dimensions(env)
-        logger.info(f"Observation dimension: {obs_dim}, Action dimension: {action_dim}")
-        
-        model = SimplePolicy(obs_dim, action_dim)
-
-        # Setup experiment tracking
-        setup_wandb(cfg)
-
-        # Create trainer and run training
-        trainer = Trainer(cfg, env, model)
-        
-        logger.info("Starting training...")
-        trainer.train(num_episodes=cfg.training.get("num_episodes", 500))
-
-        # Save checkpoint
-        checkpoint_path = create_checkpoint_directory()
-        trainer.save_checkpoint(path=checkpoint_path)
-        logger.info(f"Checkpoint saved to: {checkpoint_path}")
-
+        run_training(cfg, env)
     finally:
         # Ensure environment is always closed
         env.close()
